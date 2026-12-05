@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en" data-layout="desktop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Habits">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Habit Tracker — Discipline / Better You</title>
+<style>
+:root{color-scheme:dark;--bg:#05080b;--panel:#080d11;--panel2:#0c1319;--line:#31404b;--line2:#52616c;--text:#f2f6fa;--muted:#91a0ad;--blue:#2498ff;--blue2:#62b8ff;--cell:29px;--habit:255px}
+[data-layout=phone]{--cell:38px;--habit:128px}
+*{box-sizing:border-box}html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -35%,#142431 0%,#080d11 48%,#030506 100%) fixed;color:var(--text);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-width:320px;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}a{color:var(--blue2)}
+.app{max-width:1900px;margin:auto;padding:14px 14px 10px}
+.top{display:grid;grid-template-columns:minmax(280px,1.25fr) minmax(190px,.9fr) minmax(220px,.9fr) repeat(3,minmax(115px,.55fr));gap:10px;margin-bottom:10px}
+.panel{border:1px solid var(--line2);background:linear-gradient(145deg,rgba(11,17,22,.98),rgba(4,8,11,.98));border-radius:8px;box-shadow:0 5px 20px #0005}
+.brand{display:flex;align-items:center;gap:13px;padding:14px 17px}.brand-icon{font-size:38px;color:#e9f4ff}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:3px}.brand h1{font-size:clamp(19px,2vw,29px);margin:0;font-weight:750;letter-spacing:.5px}.brand p{font-size:12px;letter-spacing:1.2px;color:#a9b8c5;margin:5px 0 0}
+.month-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 13px}.month-nav button,.arrow{border:0;background:transparent;font-size:25px;color:#dceaf5;padding:5px 9px;border-radius:5px}.month-nav button:hover,.arrow:hover{background:#182b3a}.month-name{font-size:20px;font-weight:650;text-align:center;flex:1}
+.settings{padding:10px 14px}.settings strong,.metric .label{display:block;font-size:12px;letter-spacing:.8px;margin-bottom:7px}.selects{display:flex;gap:9px}.selects label{display:block;flex:1;font-size:11px;color:var(--muted)}
+select,input[type=number],input[type=text],input[type=password]{width:100%;margin-top:4px;background:#070c10;color:var(--text);border:1px solid #465663;border-radius:5px;padding:7px 8px;outline:none}select:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 2px #2498ff25}
+.metric{padding:13px 15px;min-width:0}.metric .label{font-size:11px;color:#c5d0d9}.metric .value{font-size:clamp(20px,2vw,27px);font-weight:750;white-space:nowrap}.sub-total{font-size:14px;color:#8fa2b0;font-weight:500}
+.progress{height:7px;background:#1b2831;border-radius:8px;margin-top:8px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,#1685ef,#65baff);border-radius:8px;transition:width .2s}
+.analytics{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0;margin-bottom:10px;overflow:hidden}.chart-area{padding:13px 17px 10px;min-width:0}.section-title{font-size:14px;font-weight:750;letter-spacing:.5px;margin:0}.section-sub{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.chart-wrap{height:120px;display:flex;gap:7px;align-items:stretch}.ylabels{width:30px;display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font-size:10px;padding:1px 0 16px}
+.bars{display:grid;grid-template-columns:repeat(var(--days),minmax(5px,1fr));gap:4px;align-items:end;flex:1;border-bottom:1px solid var(--line);border-top:1px solid #283742;background:repeating-linear-gradient(to bottom,transparent 0,transparent 32px,#263540 33px);padding:8px 2px 0;min-width:0}
+.bar-col{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;gap:4px}.bar{width:min(100%,17px);min-height:2px;background:linear-gradient(180deg,#68baff,#1676cb);border-radius:2px 2px 0 0;transition:height .2s}.bar.today{background:linear-gradient(180deg,#fff,#3ca5ff)}.bar-num{font-size:9px;color:#a9b8c5;white-space:nowrap}
+.weekly{border-left:1px solid var(--line2);padding:13px 16px;display:flex;flex-direction:column;gap:13px}.weekline{display:grid;grid-template-columns:55px 1fr 36px;gap:8px;align-items:center}.weekline span{font-size:12px}.weekline .pct{text-align:right;color:#eaf3fa}.weekline .progress{margin:0;height:6px}
+.table-panel{overflow:hidden;margin-bottom:10px}.table-scroll{overflow:auto;max-width:100%;scrollbar-color:#334754 #080d11;-webkit-overflow-scrolling:touch}
+.habit-table{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:100%;font-size:12px}
+.habit-table th,.habit-table td{border:1px solid #33434e;text-align:center;padding:0;height:32px;background:#070c10}.habit-table thead th{background:#0a1117;font-weight:550}
+.habit-table .habit-head{width:var(--habit);min-width:var(--habit);max-width:var(--habit);text-align:left;padding:12px 18px;font-size:22px;background:#070b0f;position:sticky;left:0;z-index:5}
+.habit-table .habit-name{width:var(--habit);min-width:var(--habit);max-width:var(--habit);position:sticky;left:0;z-index:3;text-align:left;padding:0 12px;background:#070c10;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.habit-table .habit-name .emoji{display:inline-block;width:29px;font-size:15px}
+.habit-table .week-head{height:29px;font-size:13px;border-bottom-color:#63727e}.habit-table .weekday{font-size:11px;color:#e5edf4;height:26px}.habit-table .datehead{height:24px;font-size:11px;color:#dce8f2}
+.habit-table .daycell{width:var(--cell);min-width:var(--cell);max-width:var(--cell)}.habit-table tbody tr{height:32px}
+.habit-table tbody tr:hover td,.habit-table tbody tr:hover .habit-name{background:#102338}.habit-table tbody tr.selected td,.habit-table tbody tr.selected .habit-name{background:#0d2236}.habit-table tbody tr.selected .habit-name{box-shadow:inset 4px 0 #2498ff}
+.habit-table .week-start{border-left:2px solid #72818d}
+.check{appearance:none;-webkit-appearance:none;width:17px;height:17px;border:1px solid #667783;border-radius:3px;background:linear-gradient(145deg,#0c1318,#05080a);display:inline-grid;place-content:center;vertical-align:middle;cursor:pointer;box-shadow:inset 0 1px 2px #0008;transition:background .12s,border .12s;margin:0}
+.check:checked{background:linear-gradient(145deg,#56b6ff,#0875d4);border-color:#83ccff;box-shadow:0 0 7px #168cff45}.check:checked:after{content:"✔";font-size:12px;line-height:1;color:white;font-weight:900}.check:focus-visible{outline:2px solid #70bdff;outline-offset:2px}
+.habit-name button{border:0;background:transparent;color:inherit;padding:0;text-align:left;max-width:calc(100% - 36px);vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.habit-name button:hover{color:#7dc5ff}
+.habit-tools{display:flex;gap:7px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);background:#070c10;flex-wrap:wrap}
+.tool-btn{background:#0d1720;border:1px solid #3d5362;border-radius:5px;padding:7px 10px;font-size:12px}.tool-btn:hover{border-color:#2498ff;background:#102438}.tool-btn.primary{background:#0c2b46;border-color:#258de1}.tool-btn:disabled{opacity:.5;cursor:default}
+.save-status{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#556673;flex:none;display:inline-block}
+.sync-dot[data-state=ok]{background:#4fd18b}.sync-dot[data-state=syncing],.sync-dot[data-state=pending]{background:#2498ff;animation:pulse 1s infinite}.sync-dot[data-state=offline]{background:#f4a340}.sync-dot[data-state=error]{background:#e75d43}
+@keyframes pulse{50%{opacity:.35}}
+.wellness{overflow:hidden;margin-bottom:10px}.wellness-title{padding:10px 17px;border-bottom:1px solid var(--line);font-size:20px;font-weight:700}
+.well-row{display:grid;grid-template-columns:var(--habit) minmax(0,1fr);min-width:0;border-bottom:1px solid #2b3a44}.well-row:last-child{border-bottom:0}
+.well-label{padding:9px 14px;background:#080d11;border-right:1px solid #33434e;font-size:12px}.well-label .emoji{display:inline-block;width:28px}
+.well-days{display:grid;grid-template-columns:repeat(var(--days),minmax(24px,1fr));min-width:0}.well-cell{display:flex;justify-content:center;align-items:center;border-right:1px solid #273741;min-height:33px;padding:2px}.well-cell:last-child{border-right:0}
+.mood{width:13px;height:13px;border:2px solid #526572;border-radius:50%;background:#0c1319;cursor:pointer;padding:0}
+.mood[data-mood="1"]{background:#e75d43;border-color:#f28b74}.mood[data-mood="2"]{background:#f4a340;border-color:#ffcc79}.mood[data-mood="3"]{background:#f2d55e;border-color:#ffe98c}.mood[data-mood="4"]{background:#5fc982;border-color:#94e5a9}.mood[data-mood="5"]{background:#48b5ff;border-color:#a1dcff}.mood:hover{transform:scale(1.18)}
+.sleep{width:100%;min-width:0;border:0!important;border-radius:0!important;background:transparent!important;text-align:center;padding:7px 0!important;font-size:11px!important;box-shadow:none!important;margin:0!important}.sleep:focus{background:#102338!important}
+.months{display:flex;align-items:center;gap:6px;margin:8px 0 0;padding:6px 0 9px;border-bottom:1px solid #263742}
+.months button{flex:1;min-width:78px;padding:9px 5px;border:1px solid #263a48;border-radius:5px;background:linear-gradient(#0c151c,#070c10);color:#c8d5df;font-size:12px}.months button.active{border-color:#299eff;box-shadow:inset 0 0 0 1px #299eff;color:white;background:#0d2234}.months button:hover{border-color:#6abfff}.months .arrow{flex:0 0 28px;padding:4px;min-width:0;border:0;background:transparent;font-size:22px}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#778b9a;font-size:11px;padding:7px 4px 2px;flex-wrap:wrap}.linkbtn{border:0;background:transparent;color:#8fa2b0;font-size:11px;padding:2px 4px;text-decoration:underline}
+.notice{position:fixed;right:18px;bottom:18px;background:#102438;border:1px solid #258de1;border-radius:8px;padding:10px 14px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:60;max-width:calc(100vw - 36px)}.notice.show{opacity:1;transform:translateY(0)}
+.modal-backdrop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;z-index:30}.modal-backdrop.open{display:flex}
+.modal{width:min(460px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:20px;background:#0b1218;border:1px solid #506270;border-radius:10px;box-shadow:0 20px 70px #000b}.modal h2{margin:0 0 14px;font-size:19px}
+.field{display:block;margin:12px 0;color:#aebdc8;font-size:12px}.field input,.field select{margin-top:6px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}.danger{border-color:#754343!important;color:#ffb5b5}.empty{color:var(--muted);font-size:12px;padding:20px}
+.hint{color:#9fb1c0;font-size:12px;line-height:1.55;margin:0 0 10px}.steps{margin:0 0 6px;padding-left:20px;color:#c8d5df;font-size:13px;line-height:1.6}.sync-line{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:13px}.muted{color:var(--muted)}code{background:#10202c;border-radius:4px;padding:1px 5px;font-size:12px}
+.ctx{position:fixed;z-index:50;background:#0b1218;border:1px solid #506270;border-radius:8px;padding:4px;min-width:160px;box-shadow:0 10px 40px #000a}.ctx[hidden]{display:none}.ctx button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:5px;font-size:13px}.ctx button:hover{background:#182b3a}
+.sheet{align-items:flex-end;padding:0}.sheet .modal{width:100%;max-width:560px;border-radius:16px 16px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.menu{display:flex;flex-direction:column;gap:8px}.menu button{text-align:left;padding:14px;border:1px solid #263a48;border-radius:10px;background:#0d1720;font-size:15px}.menu button small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.sheet-head strong{font-size:18px}.sheet-head button{width:44px;height:40px;border:0;background:transparent;font-size:24px;color:#dceaf5;border-radius:8px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.mgrid button{padding:14px 0;border:1px solid #263a48;border-radius:10px;background:linear-gradient(#0c151c,#070c10);color:#c8d5df;font-size:15px}.mgrid button.on{border-color:#299eff;box-shadow:inset 0 0 0 1px #299eff;color:#fff;background:#0d2234}
+
+/* ---------- narrow desktop windows (same behaviour as the original page) ---------- */
+@media(max-width:1150px){[data-layout=desktop] .top{grid-template-columns:1.2fr .8fr 1fr repeat(3,minmax(100px,.6fr))}[data-layout=desktop] .analytics{grid-template-columns:minmax(0,1fr) 260px}[data-layout=desktop] .brand p{letter-spacing:.5px}}
+@media(max-width:850px){[data-layout=desktop]{--habit:210px}[data-layout=desktop] .app{padding:8px}[data-layout=desktop] .top{grid-template-columns:1fr 1fr 1fr}[data-layout=desktop] .brand{grid-column:span 2}[data-layout=desktop] .metric{padding:10px}[data-layout=desktop] .analytics{grid-template-columns:1fr}[data-layout=desktop] .weekly{border-left:0;border-top:1px solid var(--line2);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}[data-layout=desktop] .months{overflow-x:auto}[data-layout=desktop] .months button{flex:0 0 92px}}
+
+/* ---------- PHONE layout ---------- */
+[data-layout=phone] body{font-size:15px}
+[data-layout=phone] .app{padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+[data-layout=phone] input,[data-layout=phone] select{font-size:16px}
+[data-layout=phone] .notice{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center}
+.p-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:8px}
+.p-brand{display:flex;align-items:center;gap:10px;min-width:0}.p-brand .brand-icon{font-size:30px;line-height:1}.p-brand h1{margin:0;font-size:17px;letter-spacing:.5px;white-space:nowrap}.p-brand .eyebrow{font-size:8px;margin:0 0 1px;letter-spacing:1.5px;white-space:nowrap}
+.p-actions{display:flex;align-items:center;gap:6px;flex:none}
+.sync-pill{display:flex;align-items:center;gap:6px;background:#0d1720;border:1px solid #3d5362;border-radius:999px;padding:7px 11px;font-size:12px;color:#c5d0d9;max-width:140px;white-space:nowrap}
+.sync-pill span:last-child{overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid #3d5362;background:#0d1720;font-size:18px;line-height:1;padding:0}
+.p-month{display:flex;align-items:center;justify-content:space-between;padding:4px 6px;margin-bottom:8px}
+.p-month button{border:0;background:transparent;color:#dceaf5;border-radius:8px}.p-month .step-m{width:48px;height:44px;font-size:28px}.p-month .title{flex:1;height:44px;font-size:19px;font-weight:650}.p-month .title small{color:var(--muted);font-weight:500;font-size:14px;margin-left:4px}
+.p-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+[data-layout=phone] .metric{padding:10px 11px}[data-layout=phone] .metric .label{font-size:9px;letter-spacing:.6px;margin-bottom:4px}[data-layout=phone] .metric .value{font-size:21px}[data-layout=phone] .sub-total{font-size:11px}[data-layout=phone] .progress{margin-top:6px;height:5px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#070c10;border:1px solid #263a48;border-radius:11px;padding:3px;gap:3px;margin-bottom:8px}
+.seg button{border:0;background:transparent;padding:10px 0;border-radius:8px;color:#aebdc8;font-size:14px}.seg button.on{background:#0d2234;color:#fff;box-shadow:inset 0 0 0 1px #299eff}
+.daystrip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.daystrip::-webkit-scrollbar{display:none}
+.daychip{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border:1px solid #263a48;border-radius:11px;background:linear-gradient(#0c151c,#070c10)}
+.daychip .dw{font-size:10px;color:var(--muted)}.daychip .num{font-size:17px;font-weight:650}.daychip i{display:block;width:30px;height:3px;border-radius:3px;background:#1b2831;margin-top:3px;overflow:hidden}.daychip i b{display:block;height:100%;background:linear-gradient(90deg,#1685ef,#65baff)}
+.daychip.today .num{color:var(--blue2)}.daychip.sel{border-color:#299eff;background:#0d2234;box-shadow:inset 0 0 0 1px #299eff}
+.card{padding:12px 13px;margin-bottom:8px}.card h2{margin:0;font-size:16px}.card .row-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}.card .row-head b{font-size:15px;color:var(--blue2)}
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 2px 10px 4px;border-top:1px solid #1d2a33;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.hrow:focus-visible{outline:2px solid #70bdff;outline-offset:-2px;border-radius:8px}
+.hemoji{width:30px;text-align:center;font-size:21px;flex:none}.hname{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hname small{display:block;font-size:11px;color:var(--muted);margin-top:1px}.hrow.on .hname{color:#9fb1c0}
+.cb{width:30px;height:30px;border:1.5px solid #667783;border-radius:8px;background:linear-gradient(145deg,#0c1318,#05080a);display:grid;place-content:center;flex:none;transition:background .12s}
+.cb.on{background:linear-gradient(145deg,#56b6ff,#0875d4);border-color:#83ccff;box-shadow:0 0 9px #168cff55}.cb.on:after{content:"✔";font-size:18px;color:#fff;font-weight:900;line-height:1}
+.hmore{width:38px;height:38px;border:0;background:transparent;color:#8fa2b0;font-size:20px;border-radius:8px;flex:none}
+.add-wide{width:100%;margin-top:6px;padding:13px;font-size:15px;border-radius:10px}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mpick{background:transparent;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px;color:#9fb1c0;padding:8px 0 6px;border-radius:10px}
+.mpick i{width:30px;height:30px;border-radius:50%;border:2px solid #526572;background:#0c1319;display:block;opacity:.6}.mpick.sel{background:#0d2234;box-shadow:inset 0 0 0 1px #299eff;color:#fff}.mpick.sel i{opacity:1}
+.mpick[data-v="1"] i{background:#e75d43;border-color:#f28b74}.mpick[data-v="2"] i{background:#f4a340;border-color:#ffcc79}.mpick[data-v="3"] i{background:#f2d55e;border-color:#ffe98c}.mpick[data-v="4"] i{background:#5fc982;border-color:#94e5a9}.mpick[data-v="5"] i{background:#48b5ff;border-color:#a1dcff}
+.sleep-row{display:flex;align-items:center;gap:8px;margin-top:4px}.sleep-input{flex:1;text-align:center;font-size:20px!important;padding:10px 8px!important;margin:0!important}
+.step{width:48px;height:48px;border-radius:10px;border:1px solid #3d5362;background:#0d1720;font-size:24px;padding:0}
+.lbl{font-size:12px;color:#aebdc8;margin:12px 0 4px;display:block;letter-spacing:.3px}
+[data-layout=phone] .habit-table .habit-head{font-size:15px;padding:8px 10px}
+[data-layout=phone] .habit-table td,[data-layout=phone] .habit-table tbody tr{height:42px}
+[data-layout=phone] .habit-table .habit-name{padding:0 8px;font-size:13px}[data-layout=phone] .habit-table .habit-name .emoji{width:24px}
+[data-layout=phone] .habit-table .habit-name button{max-width:calc(100% - 26px);font-size:13px}
+[data-layout=phone] .check{width:24px;height:24px;border-radius:5px}[data-layout=phone] .check:checked:after{font-size:16px}
+[data-layout=phone] .habit-table .mood{width:20px;height:20px}[data-layout=phone] .habit-table .sleep{font-size:13px!important}
+.habit-table tr.wellrow td,.habit-table tr.wellrow .habit-name{background:#080d11}
+.chart-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+[data-layout=phone] .weekly{border:0;padding:0;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="notice" id="notice" role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<div class="modal-backdrop" id="habitModal">
+  <form class="modal" id="habitForm">
+    <h2 id="modalTitle">Add habit</h2>
+    <label class="field">Habit name<input id="habitNameInput" type="text" maxlength="80" placeholder="e.g. Read 20 minutes" required autocomplete="off"></label>
+    <label class="field">Icon / emoji<input id="habitEmojiInput" type="text" maxlength="8" placeholder="📚" autocomplete="off"></label>
+    <div class="modal-actions">
+      <button type="button" class="tool-btn danger" id="deleteHabit" hidden style="margin-right:auto">Delete</button>
+      <button type="button" class="tool-btn" id="cancelModal">Cancel</button>
+      <button class="tool-btn primary" type="submit">Save habit</button>
+    </div>
+  </form>
+</div>
+<div class="modal-backdrop" id="syncModal"><div class="modal" id="syncBox"></div></div>
+<div class="modal-backdrop sheet" id="sheetModal"><div class="modal" id="sheetBox"></div></div>
+<div class="ctx" id="ctx" hidden><button data-ctx="edit">Edit habit</button><button data-ctx="delete" class="danger">Delete habit</button></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   Constants
+   ===================================================================== */
+const VERSION = '1.0.0';
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+const DOWFULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MOOD_NAMES = ['','Very low','Low','Okay','Good','Great'];
+const DEFAULT_HABITS = [
+  ['⏰','Wake up at 05:00'],['💪','Gym'],['📖','Reading / Learning'],['▦','Day Planning'],
+  ['🚫','No Grooming'],['💻','Project Work'],['◉','No Alcohol'],['⊘','Social Media Detox'],
+  ['📝','Goal Journaling'],['❄','Cold Shower'],['🎨','Learn a skill'],['🪷','Meditate']
+];
+const SYNC_FILE = 'habit-tracker-sync.json';
+const LS = { doc:'ht2-doc', sync:'ht2-sync', layout:'ht2-layout', device:'ht2-device' };
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const ymKey = (y,m) => `${y}-${pad(m+1)}`;
+const daysIn = (y,m) => new Date(y,m+1,0).getDate();
+const dowOf = (y,m,d) => new Date(y,m,d).getDay();
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const esc = s => String(s).replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function today(){ const t = new Date(); return { y:t.getFullYear(), m:t.getMonth(), d:t.getDate() }; }
+const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k,v); return true; } catch(e){ return false; } };
+const lsJSON = (k,fb) => { try { const v = JSON.parse(lsGet(k)); return v == null ? fb : v; } catch(e){ return fb; } };
+const timeStr = t => new Date(t).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+
+/* =====================================================================
+   UI state (not synced)
+   ===================================================================== */
+const ui = {
+  tab:'day', day:0, selected:null, editId:null, centerStrip:true, pending:false, sheetYear:0,
+  layoutPref: lsGet(LS.layout) || 'auto',
+  sync:{ state:'off', msg:'' }, saveFailed:false
+};
+const t0 = today();
+let view = { year:t0.y, month:t0.m };      // always opens on the current month
+ui.day = t0.d;
+
+let DEVICE = lsGet(LS.device);
+if (!DEVICE) { DEVICE = Math.random().toString(36).slice(2,6); lsSet(LS.device, DEVICE); }
+
+/* =====================================================================
+   Data layer: a map of tiny records, each with a timestamp.
+   Two devices merge by keeping the newest record per key, so a check made
+   on the phone and a different check made on the Mac never overwrite each other.
+     h:<id>                 -> {e:emoji, n:name, o:order}  | null (deleted)
+     c:<YYYY-MM>:<id>:<day> -> 1 | 0
+     m:<YYYY-MM>:<day>      -> 1..5 | 0
+     s:<YYYY-MM>:<day>      -> hours | null
+   ===================================================================== */
+function defaultItems(){
+  const o = {};
+  DEFAULT_HABITS.forEach((h,i) => { o['h:h'+i] = { v:{ e:h[0], n:h[1], o:i }, t:1, d:'init' }; });
+  return o;
+}
+function sanitize(src){
+  const o = {};
+  for (const k in src) {
+    const e = src[k];
+    if (e && typeof e === 'object' && Number.isFinite(e.t) && /^[hcms]:/.test(k)) o[k] = { v:(e.v === undefined ? null : e.v), t:e.t, d:String(e.d || '') };
+  }
+  return o;
+}
+function loadItems(){
+  const doc = lsJSON(LS.doc, null);
+  if (doc && doc.items && typeof doc.items === 'object') return sanitize(doc.items);
+  return defaultItems();
+}
+let items = loadItems();
+let habitsCache = null;
+let lastTs = 0;
+for (const k in items) lastTs = Math.max(lastTs, items[k].t);
+function ts(){ lastTs = Math.max(Date.now(), lastTs + 1); return lastTs; }
+function persist(){ ui.saveFailed = !lsSet(LS.doc, JSON.stringify({ v:2, items })); }
+function touch(){ habitsCache = null; persist(); scheduleSync(); updateSyncUI(); }
+function set(k,v){ items[k] = { v, t:ts(), d:DEVICE }; }
+function put(k,v){ set(k,v); touch(); }
+const tomb = k => (k[0] === 'h' || k[0] === 's') ? null : 0;
+
+function habits(){
+  if (habitsCache) return habitsCache;
+  const out = [];
+  for (const k in items) {
+    if (k.startsWith('h:')) {
+      const v = items[k].v;
+      if (v && typeof v === 'object') out.push({ id:k.slice(2), emoji:v.e || '•', name:String(v.n || ''), o:Number.isFinite(v.o) ? v.o : 0 });
+    }
+  }
+  out.sort((a,b) => a.o - b.o || (a.id < b.id ? -1 : 1));
+  return habitsCache = out;
+}
+const checked = (ym,hid,d) => { const e = items[`c:${ym}:${hid}:${d}`]; return !!e && e.v === 1; };
+const moodOf = (ym,d) => { const e = items[`m:${ym}:${d}`]; return e && e.v ? e.v : 0; };
+const sleepOf = (ym,d) => { const e = items[`s:${ym}:${d}`]; return e && typeof e.v === 'number' ? e.v : null; };
+const setCheck = (ym,hid,d,on) => put(`c:${ym}:${hid}:${d}`, on ? 1 : 0);
+const setMood = (ym,d,v) => put(`m:${ym}:${d}`, v);
+const setSleep = (ym,d,v) => put(`s:${ym}:${d}`, v);
+const nextOrder = () => habits().reduce((mx,h) => Math.max(mx,h.o), -1) + 1;
+
+function saveHabit(id, name, emoji){
+  if (id) {
+    const h = habits().find(x => x.id === id);
+    put('h:'+id, { e:emoji, n:name, o:h ? h.o : nextOrder() });
+  } else {
+    const nid = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    put('h:'+nid, { e:emoji, n:name, o:nextOrder() });
+  }
+}
+function deleteHabit(id){
+  set('h:'+id, null);
+  for (const k of Object.keys(items)) if (k.startsWith('c:') && k.split(':')[2] === id && items[k].v === 1) set(k, 0);
+  touch();
+}
+function clearMonth(y,m){
+  const ym = ymKey(y,m);
+  for (const k of Object.keys(items)) {
+    const p = k.split(':');
+    if (p[0] !== 'h' && p[1] === ym && items[k].v !== 0 && items[k].v !== null) set(k, tomb(k));
+  }
+  touch();
+}
+
+/* ---- import / export (same JSON as the HTML page and the Mac app) ---- */
+function exportLegacy(){
+  const hs = habits(), ids = new Set(hs.map(h => h.id)), data = {};
+  const slot = ym => data[ym] || (data[ym] = { checks:{}, mood:{}, sleep:{} });
+  for (const k in items) {
+    const e = items[k];
+    if (e.v === 0 || e.v === null || e.v === undefined) continue;
+    const p = k.split(':');
+    if (p[0] === 'c' && ids.has(p[2])) slot(p[1]).checks[`${p[2]}:${p[3]}`] = true;
+    else if (p[0] === 'm') slot(p[1]).mood[p[2]] = e.v;
+    else if (p[0] === 's') slot(p[1]).sleep[p[2]] = e.v;
+  }
+  return { habits:hs.map(h => ({ id:h.id, emoji:h.emoji, name:h.name })), data, view:{ year:view.year, month:view.month } };
+}
+function importLegacy(inc){
+  const t = ts(), out = {};
+  inc.habits.forEach((h,i) => {
+    if (!h || typeof h.id !== 'string' || /[:]/.test(h.id)) return;
+    out['h:'+h.id] = { v:{ e:String(h.emoji || '•').slice(0,8), n:String(h.name || '').slice(0,80), o:i }, t, d:DEVICE };
+  });
+  for (const ym of Object.keys(inc.data || {})) {
+    if (!/^\d{4}-\d{2}$/.test(ym)) continue;
+    const md = inc.data[ym] || {};
+    for (const k of Object.keys(md.checks || {})) if (md.checks[k] && /^[^:]+:\d+$/.test(k)) out[`c:${ym}:${k}`] = { v:1, t, d:DEVICE };
+    for (const d of Object.keys(md.mood || {})) { const v = Number(md.mood[d]); if (v >= 1 && v <= 5) out[`m:${ym}:${d}`] = { v:Math.round(v), t, d:DEVICE }; }
+    for (const d of Object.keys(md.sleep || {})) { const v = Number(md.sleep[d]); if (Number.isFinite(v)) out[`s:${ym}:${d}`] = { v:clamp(v,0,24), t, d:DEVICE }; }
+  }
+  for (const k of Object.keys(items)) if (!(k in out) && items[k].v !== 0 && items[k].v !== null) out[k] = { v:tomb(k), t, d:DEVICE };
+  items = out; touch();
+}
+
+/* =====================================================================
+   Stats
+   ===================================================================== */
+function weekSegs(y,m){
+  const days = daysIn(y,m), out = [];
+  for (let s = 1; s <= days;) { const len = Math.min(7 - dowOf(y,m,s), days - s + 1); out.push([s, s+len-1]); s += len; }
+  return out;
+}
+function stats(y,m){
+  const hs = habits(), ym = ymKey(y,m), days = daysIn(y,m);
+  let done = 0; const daily = [];
+  for (let d = 1; d <= days; d++) { let n = 0; for (const h of hs) if (checked(ym,h.id,d)) n++; done += n; daily.push(hs.length ? n/hs.length*100 : 0); }
+  const weeks = weekSegs(y,m).map(([a,b]) => { let p = 0, n = 0; for (let d = a; d <= b; d++) for (const h of hs) { p++; if (checked(ym,h.id,d)) n++; } return p ? Math.round(n/p*100) : 0; });
+  const total = hs.length * days;
+  return { hs, ym, days, done, total, pct: total ? Math.round(done/total*100) : 0, daily, weeks };
+}
+
+/* =====================================================================
+   Sync through a private (secret) GitHub Gist
+   ===================================================================== */
+let sync = Object.assign({ token:'', gistId:'', last:0 }, lsJSON(LS.sync, {}));
+const saveSync = () => lsSet(LS.sync, JSON.stringify(sync));
+const SYNC = { timer:null, busy:false, again:false };
+class SyncError extends Error { constructor(msg, kind){ super(msg); this.kind = kind; } }
+ui.sync.state = sync.token ? 'pending' : 'off';
+
+async function gh(path, opts = {}){
+  let res;
+  try {
+    res = await fetch('https://api.github.com' + path, {
+      method: opts.method || 'GET', cache:'no-store', body: opts.body,
+      headers: Object.assign({ 'Accept':'application/vnd.github+json', 'Authorization':'Bearer ' + sync.token }, opts.body ? { 'Content-Type':'application/json' } : {})
+    });
+  } catch(e) { throw new SyncError('Offline', 'net'); }
+  if (res.status === 401) throw new SyncError('GitHub rejected the token', 'auth');
+  if (res.status === 403 || res.status === 429) throw new SyncError('GitHub refused the request (limit or token permissions)', 'limit');
+  if (res.status === 404) throw new SyncError('Not found', '404');
+  if (!res.ok) throw new SyncError('GitHub error ' + res.status, 'http');
+  return res.status === 204 ? null : res.json();
+}
+function compact(src){
+  const limit = Date.now() - 45*24*3600*1000, out = {};
+  for (const k in src) { const e = src[k]; if ((e.v === 0 || e.v === null) && k[0] !== 'h' && e.t < limit) continue; out[k] = e; }
+  return out;
+}
+const makeDoc = it => JSON.stringify({ app:'habit-tracker', v:2, updated:Date.now(), items:it });
+async function ensureGist(){
+  if (sync.gistId) return;
+  let best = null;
+  for (let page = 1; page <= 10; page++) {
+    const list = await gh(`/gists?per_page=100&page=${page}`);
+    for (const g of list) if (g.files && g.files[SYNC_FILE] && (!best || g.created_at < best.created_at)) best = g;
+    if (list.length < 100) break;
+  }
+  if (best) { sync.gistId = best.id; saveSync(); return; }
+  const g = await gh('/gists', { method:'POST', body: JSON.stringify({ description:'Habit Tracker sync data (safe to keep, please do not edit)', public:false, files:{ [SYNC_FILE]:{ content: makeDoc(compact(items)) } } }) });
+  sync.gistId = g.id; saveSync();
+}
+async function pullRemote(){
+  const g = await gh(`/gists/${sync.gistId}`);
+  const f = g.files && g.files[SYNC_FILE];
+  if (!f) return null;
+  let text = f.content;
+  if (f.truncated || text == null) { const r = await fetch(f.raw_url, { cache:'no-store' }); text = await r.text(); }
+  if (!text || !text.trim()) return null;
+  let doc; try { doc = JSON.parse(text); } catch(e) { throw new SyncError('Sync file is damaged', 'data'); }
+  if (!doc || typeof doc.items !== 'object') throw new SyncError('Sync file is damaged', 'data');
+  return sanitize(doc.items);
+}
+function mergeItems(local, remote){
+  const out = {}; let changedLocal = false, needsPush = false, maxT = 0;
+  for (const k of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+    const a = local[k], b = remote[k]; let win;
+    if (!a) { win = b; changedLocal = true; }
+    else if (!b) { win = a; needsPush = true; }
+    else {
+      const cmp = (a.t - b.t) || (a.d > b.d ? 1 : a.d < b.d ? -1 : 0);
+      if (cmp > 0) { win = a; needsPush = true; } else if (cmp < 0) { win = b; changedLocal = true; } else win = a;
+    }
+    out[k] = win; if (win.t > maxT) maxT = win.t;
+  }
+  lastTs = Math.max(lastTs, maxT);   // later local edits always sort after anything we have seen
+  return { items:out, changedLocal, needsPush };
+}
+function setSync(state, msg = ''){ ui.sync = { state, msg }; updateSyncUI(); }
+function scheduleSync(delay = 1500){
+  if (!sync.token) return;
+  clearTimeout(SYNC.timer);
+  if (!SYNC.busy) setSync('pending');
+  SYNC.timer = setTimeout(() => syncNow(), delay);
+}
+async function syncNow(){
+  if (!sync.token) return false;
+  if (SYNC.busy) { SYNC.again = true; return false; }
+  SYNC.busy = true; clearTimeout(SYNC.timer); setSync('syncing');
+  let ok = false;
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await ensureGist();
+        const remote = await pullRemote();
+        const res = mergeItems(items, remote || {});
+        if (res.changedLocal) { items = res.items; habitsCache = null; persist(); renderSafe(); }
+        if (res.needsPush || !remote) { items = compact(res.items); persist(); await gh(`/gists/${sync.gistId}`, { method:'PATCH', body: JSON.stringify({ files:{ [SYNC_FILE]:{ content: makeDoc(items) } } }) }); }
+        sync.last = Date.now(); saveSync(); setSync('ok'); ok = true; break;
+      } catch(err) {
+        if (err.kind === '404' && sync.gistId && attempt === 0) { sync.gistId = ''; saveSync(); continue; }
+        throw err;
+      }
+    }
+  } catch(err) {
+    if (err.kind === 'net') setSync('offline'); else setSync('error', err.message || 'unknown error');
+  } finally {
+    SYNC.busy = false;
+    if (SYNC.again) { SYNC.again = false; scheduleSync(300); }
+  }
+  return ok;
+}
+function syncText(short){
+  const s = ui.sync;
+  switch (s.state) {
+    case 'off': return short ? 'Sync off' : (ui.saveFailed ? 'Could not save on this device' : 'Saved on this device · sync is off');
+    case 'pending': return short ? 'Saved' : 'Saved · syncing soon…';
+    case 'syncing': return short ? 'Syncing…' : 'Syncing…';
+    case 'ok': return short ? 'Synced' : 'Synced · ' + timeStr(sync.last);
+    case 'offline': return short ? 'Offline' : 'Offline · will sync later';
+    default: return short ? 'Sync error' : 'Sync problem: ' + s.msg;
+  }
+}
+function updateSyncUI(){
+  document.querySelectorAll('[data-sync-status]').forEach(el => { el.textContent = syncText(el.dataset.short === '1'); });
+  document.querySelectorAll('.sync-dot').forEach(el => { el.dataset.state = ui.sync.state; });
+  document.querySelectorAll('[data-sync-last]').forEach(el => { el.textContent = sync.last ? new Date(sync.last).toLocaleString([], { dateStyle:'medium', timeStyle:'short' }) : 'never'; });
+}
+const syncBadge = short => `<i class="sync-dot" data-state="${ui.sync.state}"></i><span data-sync-status data-short="${short ? 1 : 0}">${esc(syncText(short))}</span>`;
+
+/* =====================================================================
+   Rendering
+   ===================================================================== */
+const app = $('app');
+function currentLayout(){
+  const p = ui.layoutPref;
+  if (p === 'phone' || p === 'desktop') return p;
+  const w = innerWidth, h = innerHeight, coarse = matchMedia('(pointer:coarse)').matches;
+  return (w <= 760 || (coarse && h <= 500 && w <= 1000)) ? 'phone' : 'desktop';
+}
+function yearRange(){ const t = today(); const out = []; for (let y = Math.min(t.y-5, view.year-1); y <= Math.max(t.y+5, view.year+1); y++) out.push(y); return out; }
+const metric = (label, val, pct) => `<section class="panel metric"><span class="label">${label}</span><div class="value">${val}</div><div class="progress"><span style="width:${pct}%"></span></div></section>`;
+const completedVal = (done,total) => `${done} <span class="sub-total">/ ${total}</span>`;
+
+function chartHTML(S,y,m){
+  const t = today(), nowM = t.y === y && t.m === m;
+  return `<div class="chart-wrap"><div class="ylabels"><span>100%</span><span>50%</span><span>0%</span></div><div class="bars" style="--days:${S.days}">` +
+    S.daily.map((v,i) => `<div class="bar-col" title="${i+1}: ${Math.round(v)}%"><div class="bar ${nowM && i+1 === t.d ? 'today' : ''}" style="height:${Math.max(v ? 2 : 0, v)}%"></div><span class="bar-num">${i+1}</span></div>`).join('') + `</div></div>`;
+}
+const weeklyHTML = S => S.weeks.map((p,i) => `<div class="weekline"><span>Week ${i+1}</span><div class="progress"><span style="width:${p}%"></span></div><span class="pct">${p}%</span></div>`).join('');
+
+function tableHTML(y,m,S,phone){
+  const days = S.days, ym = S.ym, hs = S.hs;
+  const ws = d => (dowOf(y,m,d) === 0 && d !== 1) ? 'week-start' : '';
+  let h = `<thead><tr><th class="habit-head" rowspan="3">${phone ? 'Habits' : 'My Habits'}</th>`;
+  weekSegs(y,m).forEach(([a,b],i) => { h += `<th class="week-head" colspan="${b-a+1}">Week ${i+1}</th>`; });
+  h += '</tr><tr>';
+  for (let d = 1; d <= days; d++) h += `<th class="weekday daycell ${ws(d)}">${DOW[dowOf(y,m,d)]}</th>`;
+  h += '</tr><tr>';
+  for (let d = 1; d <= days; d++) h += `<th class="datehead daycell ${ws(d)}">${d}</th>`;
+  h += '</tr></thead><tbody>';
+  hs.forEach(x => {
+    const nameBtn = phone ? `<button type="button" data-act="edit-habit" data-id="${esc(x.id)}">${esc(x.name)}</button>` : `<button type="button" data-edit="${esc(x.id)}" title="Double-click to edit, right-click for more">${esc(x.name)}</button>`;
+    h += `<tr data-habit="${esc(x.id)}" class="${ui.selected === x.id ? 'selected' : ''}"><td class="habit-name"><span class="emoji">${esc(x.emoji)}</span>${nameBtn}</td>`;
+    for (let d = 1; d <= days; d++) h += `<td class="daycell ${ws(d)}"><input class="check" type="checkbox" aria-label="${esc(x.name)}, ${MONTHS[m]} ${d}" data-check="${esc(x.id)}" data-day="${d}" data-fk="c-${esc(x.id)}-${d}" ${checked(ym,x.id,d) ? 'checked' : ''}></td>`;
+    h += '</tr>';
+  });
+  if (!hs.length) h += `<tr><td colspan="${days+1}" class="empty">No habits yet. Use “Add habit” to create your first one.</td></tr>`;
+  if (phone) {
+    h += `<tr class="wellrow"><td class="habit-name"><span class="emoji">☻</span>Mood</td>`;
+    for (let d = 1; d <= days; d++) { const v = moodOf(ym,d); h += `<td class="daycell ${ws(d)}"><button class="mood" data-act="mood" data-day="${d}" data-mood="${v}" aria-label="Mood day ${d}, ${v ? MOOD_NAMES[v] : 'not set'}"></button></td>`; }
+    h += `</tr><tr class="wellrow"><td class="habit-name"><span class="emoji">▱</span>Sleep (h)</td>`;
+    for (let d = 1; d <= days; d++) { const v = sleepOf(ym,d); h += `<td class="daycell ${ws(d)}"><input class="sleep" type="number" inputmode="decimal" min="0" max="24" step=".1" data-sleep-day="${d}" value="${v === null ? '' : v}" placeholder="—" aria-label="Hours of sleep, day ${d}"></td>`; }
+    h += '</tr>';
+  }
+  return h + '</tbody>';
+}
+
+/* ---------- desktop ---------- */
+function desktopHTML(){
+  const y = view.year, m = view.month, S = stats(y,m), ym = S.ym;
+  const years = yearRange();
+  let h = `<header class="top">
+    <section class="panel brand"><div class="brand-icon">▣</div><div><div class="eyebrow">PERSONAL PRODUCTIVITY / ${y}</div><h1>HABIT TRACKER</h1><p>DISCIPLINE&nbsp; / &nbsp;BETTER YOU&nbsp; / &nbsp;${y}</p></div></section>
+    <section class="panel month-nav"><button data-act="prev-month" aria-label="Previous month">‹</button><div class="month-name">${MONTHS[m]}</div><button data-act="next-month" aria-label="Next month">›</button></section>
+    <section class="panel settings"><strong>CALENDAR SETTINGS</strong><div class="selects"><label>Year<select data-select="year">${years.map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label>Month<select data-select="month">${MONTHS.map((n,i) => `<option value="${i}" ${i === m ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div></section>
+    ${metric('COMPLETION', S.pct + '%', S.pct)}
+    ${metric('COMPLETED', completedVal(S.done, S.total), S.total ? S.done/S.total*100 : 0)}
+    ${metric('ACTIVE HABITS', S.hs.length, Math.min(100, S.hs.length/12*100))}
+  </header>
+  <section class="panel analytics">
+    <div class="chart-area"><h2 class="section-title">DAILY PROGRESS</h2><p class="section-sub">% of completed habits per day</p>${chartHTML(S,y,m)}</div>
+    <div class="weekly"><h2 class="section-title">WEEKLY COMPLETION</h2>${weeklyHTML(S)}</div>
+  </section>
+  <section class="panel table-panel">
+    <div class="table-scroll" data-scroll="table"><table class="habit-table">${tableHTML(y,m,S,false)}</table></div>
+    <div class="habit-tools"><button class="tool-btn primary" data-act="add-habit">＋ Add habit</button><button class="tool-btn" data-act="export">Export data</button><button class="tool-btn" data-act="import">Import data</button><button class="tool-btn" data-act="reset-month">Clear this month</button><button class="tool-btn" data-act="sync">⇅ Sync devices</button><span class="save-status">${syncBadge(false)}</span></div>
+  </section>
+  <section class="panel wellness"><div class="wellness-title">Overall Wellness</div>
+    <div class="well-row"><div class="well-label"><span class="emoji">☻</span>Mood <span style="color:var(--muted)">· click to cycle</span></div><div class="well-days" style="--days:${S.days}">`;
+  for (let d = 1; d <= S.days; d++) { const v = moodOf(ym,d); h += `<div class="well-cell"><button class="mood" data-act="mood" data-day="${d}" data-mood="${v}" title="${d}: ${v ? MOOD_NAMES[v] : 'Set mood'}" aria-label="Mood day ${d}, ${v ? MOOD_NAMES[v] : 'not set'}"></button></div>`; }
+  h += `</div></div><div class="well-row"><div class="well-label"><span class="emoji">▱</span>Hours of Sleep</div><div class="well-days" style="--days:${S.days}">`;
+  for (let d = 1; d <= S.days; d++) { const v = sleepOf(ym,d); h += `<div class="well-cell"><input class="sleep" type="number" min="0" max="24" step=".1" data-sleep-day="${d}" value="${v === null ? '' : v}" placeholder="—" aria-label="Hours of sleep, day ${d}"></div>`; }
+  h += `</div></div></section>
+  <nav class="months" aria-label="Months"><button class="arrow" data-act="prev-year" aria-label="Previous year">‹</button>${MONTHS.map((n,i) => `<button data-act="set-month" data-m="${i}" class="${i === m ? 'active' : ''}">${n}</button>`).join('')}<button class="arrow" data-act="next-year" aria-label="Next year">›</button></nav>
+  <footer class="footer"><span>Small steps. Big changes.</span><span><button class="linkbtn" data-act="layout">Layout: ${ui.layoutPref}</button> <button class="linkbtn" data-act="update">Check for updates</button> Habit Tracker · v${VERSION} · ${y}</span></footer>`;
+  return h;
+}
+
+/* ---------- phone ---------- */
+function phoneDayTab(S,y,m){
+  const d = ui.day, ym = S.ym, t = today();
+  const strip = Array.from({ length:S.days }, (_,i) => {
+    const dd = i+1; let n = 0; for (const x of S.hs) if (checked(ym,x.id,dd)) n++;
+    const pct = S.hs.length ? n/S.hs.length*100 : 0;
+    const cls = (dd === d ? 'sel ' : '') + (t.y === y && t.m === m && t.d === dd ? 'today' : '');
+    return `<button class="daychip ${cls}" data-act="day" data-d="${dd}" aria-label="${MONTHS[m]} ${dd}"><span class="dw">${DOW[dowOf(y,m,dd)]}</span><span class="num">${dd}</span><i><b style="width:${pct}%"></b></i></button>`;
+  }).join('');
+  const doneN = S.hs.filter(x => checked(ym,x.id,d)).length, tot = S.hs.length;
+  const rows = S.hs.map(x => {
+    const on = checked(ym,x.id,d); let cnt = 0; for (let k = 1; k <= S.days; k++) if (checked(ym,x.id,k)) cnt++;
+    return `<div class="hrow ${on ? 'on' : ''}" role="checkbox" aria-checked="${on}" tabindex="0" data-act="toggle" data-id="${esc(x.id)}" data-day="${d}" data-fk="t-${esc(x.id)}"><span class="hemoji">${esc(x.emoji)}</span><span class="hname">${esc(x.name)}<small>${cnt}/${S.days} this month</small></span><span class="cb ${on ? 'on' : ''}"></span><button class="hmore" data-act="edit-habit" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.name)}">⋯</button></div>`;
+  }).join('');
+  const mood = moodOf(ym,d), sl = sleepOf(ym,d);
+  return `<div class="daystrip" data-scroll="strip">${strip}</div>
+  <section class="panel card">
+    <div class="row-head"><h2>${DOWFULL[dowOf(y,m,d)]}, ${MONTHS[m]} ${d}</h2><b>${doneN}/${tot}</b></div>
+    <div class="progress" style="margin:0 0 6px"><span style="width:${tot ? doneN/tot*100 : 0}%"></span></div>
+    ${rows || '<div class="empty">No habits yet.</div>'}
+    <button class="tool-btn primary add-wide" data-act="add-habit">＋ Add habit</button>
+  </section>
+  <section class="panel card"><h2>Overall Wellness</h2>
+    <span class="lbl">Mood</span>
+    <div class="moods">${[1,2,3,4,5].map(v => `<button class="mpick ${mood === v ? 'sel' : ''}" data-act="mood-set" data-v="${v}"><i></i>${MOOD_NAMES[v]}</button>`).join('')}</div>
+    <span class="lbl">Hours of sleep</span>
+    <div class="sleep-row"><button class="step" data-act="sleep-step" data-delta="-0.5" aria-label="Less sleep">−</button><input class="sleep-input" type="number" inputmode="decimal" min="0" max="24" step=".1" data-sleep-day="${d}" value="${sl === null ? '' : sl}" placeholder="—" aria-label="Hours of sleep"><button class="step" data-act="sleep-step" data-delta="0.5" aria-label="More sleep">+</button></div>
+  </section>`;
+}
+function phoneHTML(){
+  const y = view.year, m = view.month, S = stats(y,m);
+  if (!ui.day || ui.day > S.days) ui.day = 1;
+  let body;
+  if (ui.tab === 'month') body = `<section class="panel table-panel"><div class="table-scroll" data-scroll="table"><table class="habit-table">${tableHTML(y,m,S,true)}</table></div></section><button class="tool-btn primary add-wide" data-act="add-habit" style="margin-bottom:8px">＋ Add habit</button>`;
+  else if (ui.tab === 'stats') body = `<section class="panel card"><h2 class="section-title">DAILY PROGRESS</h2><p class="section-sub">% of completed habits per day</p><div class="chart-scroll" data-scroll="chart"><div style="min-width:${S.days*21 + 40}px">${chartHTML(S,y,m)}</div></div></section><section class="panel card weekly-card"><h2 class="section-title" style="margin-bottom:12px">WEEKLY COMPLETION</h2><div style="display:flex;flex-direction:column;gap:13px">${weeklyHTML(S)}</div></section>`;
+  else body = phoneDayTab(S,y,m);
+  return `<header class="panel p-top"><div class="p-brand"><div class="brand-icon">▣</div><div><div class="eyebrow">PERSONAL PRODUCTIVITY</div><h1>HABIT TRACKER</h1></div></div><div class="p-actions"><button class="sync-pill" data-act="sync" aria-label="Sync settings">${syncBadge(true)}</button><button class="icon-btn" data-act="more" aria-label="Menu">⋯</button></div></header>
+  <section class="panel p-month"><button class="step-m" data-act="prev-month" aria-label="Previous month">‹</button><button class="title" data-act="month-sheet">${MONTHS[m]}<small>${y} ▾</small></button><button class="step-m" data-act="next-month" aria-label="Next month">›</button></section>
+  <div class="p-metrics">${metric('COMPLETION', S.pct + '%', S.pct)}${metric('COMPLETED', completedVal(S.done, S.total), S.total ? S.done/S.total*100 : 0)}${metric('HABITS', S.hs.length, Math.min(100, S.hs.length/12*100))}</div>
+  <nav class="seg" aria-label="Views">${[['day','Day'],['month','Month'],['stats','Stats']].map(([k,l]) => `<button data-act="tab" data-tab="${k}" class="${ui.tab === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
+  ${body}
+  <footer class="footer"><span>Small steps. Big changes.</span><span>v${VERSION}</span></footer>`;
+}
+
+/* ---------- render pipeline ---------- */
+function render(){
+  const layout = currentLayout();
+  document.documentElement.dataset.layout = layout;
+  const scrolls = [...app.querySelectorAll('[data-scroll]')].map(el => [el.dataset.scroll, el.scrollLeft, el.scrollTop]);
+  const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null;
+  app.innerHTML = layout === 'phone' ? phoneHTML() : desktopHTML();
+  for (const [id,l,tp] of scrolls) { const el = app.querySelector(`[data-scroll="${id}"]`); if (el) { el.scrollLeft = l; el.scrollTop = tp; } }
+  if (ui.centerStrip) { const chip = app.querySelector('.daychip.sel'), strip = app.querySelector('.daystrip'); if (chip && strip) strip.scrollLeft = chip.offsetLeft - strip.clientWidth/2 + chip.clientWidth/2; ui.centerStrip = false; }
+  if (fk) { const el = app.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll:true }); }
+  updateSyncUI();
+}
+function renderSafe(){
+  const a = document.activeElement;
+  if (a && a.matches && a.matches('input[data-sleep-day]') && a.dataset.dirty) { ui.pending = true; return; }
+  render();
+}
+
+/* =====================================================================
+   Actions
+   ===================================================================== */
+let noticeTimer = null;
+function toast(msg){ const el = $('notice'); el.textContent = msg; el.classList.add('show'); clearTimeout(noticeTimer); noticeTimer = setTimeout(() => el.classList.remove('show'), 2400); }
+const openModal = id => $(id).classList.add('open');
+const closeModal = id => $(id).classList.remove('open');
+function changeMonth(y,m){
+  while (m < 0) { m += 12; y--; } while (m > 11) { m -= 12; y++; }
+  view = { year:y, month:m };
+  const t = today(); ui.day = (t.y === y && t.m === m) ? t.d : Math.min(ui.day || 1, daysIn(y,m)); ui.centerStrip = true;
+  render();
+}
+function openHabit(id = null){
+  ui.editId = id; const h = id ? habits().find(x => x.id === id) : null;
+  $('modalTitle').textContent = h ? 'Edit habit' : 'Add habit';
+  $('habitNameInput').value = h ? h.name : ''; $('habitEmojiInput').value = h ? h.emoji : '';
+  $('deleteHabit').hidden = !h; openModal('habitModal');
+  setTimeout(() => $('habitNameInput').focus(), 30);
+}
+function askDelete(id){
+  const h = habits().find(x => x.id === id); if (!h) return;
+  if (!confirm(`Delete “${h.name}” and its saved checkmarks?`)) return;
+  deleteHabit(id); closeModal('habitModal'); render(); toast('Habit deleted');
+}
+function doExport(){
+  const blob = new Blob([JSON.stringify(exportLegacy(), null, 2)], { type:'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `habit-tracker-${view.year}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); toast('Backup exported');
+}
+function sheetOpen(html){ $('sheetBox').innerHTML = html; openModal('sheetModal'); }
+function monthSheet(){
+  const y = ui.sheetYear || view.year; ui.sheetYear = y;
+  sheetOpen(`<div class="sheet-head"><button data-act="sheet-year" data-delta="-1" aria-label="Previous year">‹</button><strong>${y}</strong><button data-act="sheet-year" data-delta="1" aria-label="Next year">›</button></div><div class="mgrid">${MONTHS.map((n,i) => `<button class="${(y === view.year && i === view.month) ? 'on' : ''}" data-act="sheet-month" data-m="${i}">${n.slice(0,3)}</button>`).join('')}</div><div class="modal-actions"><button class="tool-btn" data-act="sheet-today">Today</button><button class="tool-btn" data-act="sheet-close">Close</button></div>`);
+}
+function moreSheet(){
+  sheetOpen(`<div class="sheet-head"><strong>Menu</strong><button data-act="sheet-close" aria-label="Close">×</button></div><div class="menu">
+    <button data-act="sync">⇅ Sync between devices<small>${esc(syncText(false))}</small></button>
+    <button data-act="export">Export data<small>Save a JSON backup</small></button>
+    <button data-act="import">Import data<small>Restore from a JSON backup</small></button>
+    <button class="danger" data-act="reset-month">Clear this month</button>
+    <button data-act="layout">Layout: ${ui.layoutPref}<small>Auto, Phone or Desktop</small></button>
+    <button data-act="update">Check for updates<small>Version ${VERSION}</small></button></div>`);
+}
+function syncModal(){
+  const on = !!sync.token;
+  $('syncBox').innerHTML = `<h2>Sync between devices</h2>
+  <p class="hint">Your habits are copied to a secret GitHub Gist in your own account. Open this site on another device, connect it with the same token, and both always show the same data.</p>
+  ${on ? `<div class="sync-line">${syncBadge(false)}</div><p class="hint">Connected on this device. Last sync: <span data-sync-last></span></p>
+    <div class="modal-actions"><button class="tool-btn danger" data-act="sync-off" style="margin-right:auto">Disconnect</button><button class="tool-btn" data-act="sync-close">Close</button><button class="tool-btn primary" data-act="sync-now">Sync now</button></div>`
+  : `<ol class="steps"><li>Open <a href="https://github.com/settings/tokens/new?scopes=gist&description=Habit%20Tracker" target="_blank" rel="noopener">this GitHub page</a>, set <b>Expiration</b> to “No expiration” and press <b>Generate token</b>.</li><li>Copy the token (it starts with <code>ghp_</code>) and paste it below.</li><li>Do the same on your other device: paste the <b>same</b> token.</li></ol>
+    <label class="field">GitHub token<input id="tokenInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></label>
+    <div class="sync-line" id="syncMsg" style="color:#ffb5b5"></div>
+    <div class="modal-actions"><button class="tool-btn" data-act="sync-close">Close</button><button class="tool-btn primary" data-act="sync-connect">Connect</button></div>`}`;
+  openModal('syncModal'); updateSyncUI();
+}
+async function connect(){
+  const token = ($('tokenInput').value || '').trim();
+  if (!token) { $('syncMsg').textContent = 'Paste your GitHub token first.'; return; }
+  sync = { token, gistId:'', last:0 }; saveSync();
+  $('syncMsg').style.color = '#9fb1c0'; $('syncMsg').textContent = 'Connecting…';
+  const ok = await syncNow();
+  if (ok) { closeModal('syncModal'); render(); toast('Connected. Everything is synced.'); }
+  else if (ui.sync.state === 'offline') { syncModal(); }
+  else { const msg = ui.sync.msg || 'Could not connect'; sync = { token:'', gistId:'', last:0 }; saveSync(); setSync('off'); if ($('syncMsg')) { $('syncMsg').style.color = '#ffb5b5'; $('syncMsg').textContent = msg + '. Check the token and try again.'; } }
+}
+async function checkUpdates(){
+  toast('Checking for updates…');
+  try { if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } } catch(e) {}
+  setTimeout(() => location.reload(), 500);
+}
+function act(name, el){
+  const ym = ymKey(view.year, view.month);
+  switch (name) {
+    case 'prev-month': return changeMonth(view.year, view.month - 1);
+    case 'next-month': return changeMonth(view.year, view.month + 1);
+    case 'prev-year': return changeMonth(view.year - 1, view.month);
+    case 'next-year': return changeMonth(view.year + 1, view.month);
+    case 'set-month': return changeMonth(view.year, Number(el.dataset.m));
+    case 'month-sheet': ui.sheetYear = view.year; return monthSheet();
+    case 'sheet-year': ui.sheetYear += Number(el.dataset.delta); return monthSheet();
+    case 'sheet-month': closeModal('sheetModal'); return changeMonth(ui.sheetYear, Number(el.dataset.m));
+    case 'sheet-today': { closeModal('sheetModal'); const t = today(); return changeMonth(t.y, t.m); }
+    case 'sheet-close': return closeModal('sheetModal');
+    case 'add-habit': closeModal('sheetModal'); return openHabit();
+    case 'edit-habit': return openHabit(el.dataset.id);
+    case 'tab': ui.tab = el.dataset.tab; ui.centerStrip = true; return render();
+    case 'day': ui.day = Number(el.dataset.d); return render();
+    case 'toggle': { const d = Number(el.dataset.day), id = el.dataset.id; setCheck(ym, id, d, !checked(ym,id,d)); return render(); }
+    case 'mood': { const d = Number(el.dataset.day); setMood(ym, d, (moodOf(ym,d) % 5) + 1); return render(); }
+    case 'mood-set': { const v = Number(el.dataset.v); setMood(ym, ui.day, moodOf(ym,ui.day) === v ? 0 : v); return render(); }
+    case 'sleep-step': { const cur = sleepOf(ym, ui.day); setSleep(ym, ui.day, clamp(Math.round(((cur === null ? 7 : cur) + Number(el.dataset.delta)) * 2) / 2, 0, 24)); return render(); }
+    case 'export': closeModal('sheetModal'); return doExport();
+    case 'import': closeModal('sheetModal'); return $('importFile').click();
+    case 'reset-month':
+      closeModal('sheetModal');
+      if (!confirm(`Clear all habit checks, mood and sleep for ${MONTHS[view.month]} ${view.year}?`)) return;
+      clearMonth(view.year, view.month); render(); return toast('Month cleared');
+    case 'sync': closeModal('sheetModal'); return syncModal();
+    case 'sync-now': return syncNow();
+    case 'sync-close': return closeModal('syncModal');
+    case 'sync-connect': return connect();
+    case 'sync-off': sync = { token:'', gistId:'', last:0 }; saveSync(); clearTimeout(SYNC.timer); setSync('off'); closeModal('syncModal'); return toast('Sync disconnected on this device');
+    case 'more': return moreSheet();
+    case 'layout': { const order = ['auto','phone','desktop']; ui.layoutPref = order[(order.indexOf(ui.layoutPref) + 1) % 3]; lsSet(LS.layout, ui.layoutPref); closeModal('sheetModal'); render(); return toast('Layout: ' + ui.layoutPref); }
+    case 'update': closeModal('sheetModal'); return checkUpdates();
+  }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (el) { act(el.dataset.act, el); return; }
+  const tr = e.target.closest('.habit-table tr[data-habit]');
+  if (tr && !e.target.matches('input') && !e.target.closest('button')) { ui.selected = tr.dataset.habit; app.querySelectorAll('tbody tr[data-habit]').forEach(r => r.classList.toggle('selected', r === tr)); }
+  if (!e.target.closest('#ctx')) $('ctx').hidden = true;
+});
+app.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.matches('.hrow')) { e.preventDefault(); e.target.click(); } });
+app.addEventListener('input', e => { if (e.target.matches('input[data-sleep-day]')) e.target.dataset.dirty = '1'; });
+app.addEventListener('change', e => {
+  const t = e.target, ym = ymKey(view.year, view.month);
+  if (t.dataset.check) { setCheck(ym, t.dataset.check, Number(t.dataset.day), t.checked); render(); }
+  else if (t.dataset.sleepDay) {
+    // no re-render here: the blur that fires this event must not swallow the tap on the next button
+    const v = t.value, n = Number(v), ok = v !== '' && Number.isFinite(n);
+    setSleep(ym, Number(t.dataset.sleepDay), ok ? clamp(n,0,24) : null);
+    if (ok) t.value = String(clamp(n,0,24));
+    delete t.dataset.dirty;
+  }
+  else if (t.dataset.select === 'year') changeMonth(Number(t.value), view.month);
+  else if (t.dataset.select === 'month') changeMonth(view.year, Number(t.value));
+});
+app.addEventListener('focusout', () => { if (ui.pending) { ui.pending = false; setTimeout(render, 400); } });
+app.addEventListener('dblclick', e => { const b = e.target.closest('[data-edit]'); if (b) openHabit(b.dataset.edit); });
+app.addEventListener('contextmenu', e => {
+  const tr = e.target.closest('.habit-table tr[data-habit]'); if (!tr) return;
+  e.preventDefault(); const c = $('ctx'); c.dataset.id = tr.dataset.habit; c.hidden = false;
+  c.style.left = Math.min(e.clientX, innerWidth - 180) + 'px'; c.style.top = Math.min(e.clientY, innerHeight - 100) + 'px';
+});
+$('ctx').addEventListener('click', e => { const b = e.target.closest('[data-ctx]'); if (!b) return; const id = $('ctx').dataset.id; $('ctx').hidden = true; if (b.dataset.ctx === 'edit') openHabit(id); else askDelete(id); });
+$('habitForm').addEventListener('submit', e => {
+  e.preventDefault(); const name = $('habitNameInput').value.trim(), emoji = $('habitEmojiInput').value.trim() || '•';
+  if (!name) return; saveHabit(ui.editId, name, emoji); closeModal('habitModal'); ui.editId = null; render(); toast('Habit saved');
+});
+$('cancelModal').addEventListener('click', () => closeModal('habitModal'));
+$('deleteHabit').addEventListener('click', () => { if (ui.editId) askDelete(ui.editId); });
+for (const id of ['habitModal','syncModal','sheetModal']) $(id).addEventListener('click', e => { if (e.target === $(id)) closeModal(id); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { for (const id of ['habitModal','syncModal','sheetModal']) closeModal(id); $('ctx').hidden = true; } });
+$('importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const inc = JSON.parse(await f.text());
+    if (!Array.isArray(inc.habits) || !inc.data || typeof inc.data !== 'object') throw new Error('Invalid format');
+    if (!confirm('Replace the current tracker with data from this file?')) return;
+    importLegacy(inc); render(); toast('Backup imported');
+  } catch(err) { alert('Could not import this file. Please select a Habit Tracker JSON backup.'); }
+  finally { e.target.value = ''; }
+});
+
+/* ---------- lifecycle ---------- */
+let resizeTimer = null;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (document.documentElement.dataset.layout !== currentLayout()) { ui.centerStrip = true; render(); } }, 150); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sync.token) syncNow(); });
+addEventListener('online', () => { if (sync.token) syncNow(); });
+setInterval(() => { if (sync.token && !document.hidden && !SYNC.busy) syncNow(); }, 30000);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+
+persist();
+render();
+if (sync.token) syncNow();
+
+/* test hook (harmless in production) */
+window.__ht = { get items(){ return items; }, syncNow, render, changeMonth, setView:(y,m)=>changeMonth(y,m) };
+})();
+</script>
+</body>
+</html>

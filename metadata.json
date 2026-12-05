@@ -1,0 +1,6 @@
+{
+  "name": "Habit Tracker — Discipline / Better You",
+  "description": "Personal habit and wellness tracker with streaks, partial check-ins, and GitHub Gist sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
