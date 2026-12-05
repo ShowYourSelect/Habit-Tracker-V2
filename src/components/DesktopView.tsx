@@ -109,7 +109,7 @@ export const DesktopView: React.FC<DesktopViewProps> = ({
   }
 
   return (
-    <div className="max-w-[1840px] mx-auto px-3.5 py-2.5 flex flex-col gap-2.5">
+    <div className="max-w-[1840px] mx-auto pt-[calc(10px+env(safe-area-inset-top,0px))] pr-[calc(14px+env(safe-area-inset-right,0px))] pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[calc(14px+env(safe-area-inset-left,0px))] flex flex-col gap-2.5">
       {/* Compact top header */}
       <header className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-[minmax(250px,1.2fr)_minmax(180px,0.85fr)_minmax(230px,0.95fr)_repeat(3,minmax(125px,0.58fr))] gap-2.5">
         <section

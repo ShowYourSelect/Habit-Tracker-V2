@@ -141,7 +141,7 @@ export const MobileView: React.FC<MobileViewProps> = ({
   };
 
   return (
-    <div className="max-w-2xl mx-auto px-2.5 pt-2.5 pb-6 flex flex-col gap-2">
+    <div className="max-w-2xl mx-auto pt-[calc(10px+env(safe-area-inset-top,0px))] pr-[calc(10px+env(safe-area-inset-right,0px))] pb-[calc(24px+env(safe-area-inset-bottom,0px))] pl-[calc(10px+env(safe-area-inset-left,0px))] flex flex-col gap-2">
       {/* Header */}
       <header
         className="rounded-xl border px-3 py-2 flex items-center justify-between gap-2"

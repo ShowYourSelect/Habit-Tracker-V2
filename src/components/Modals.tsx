@@ -564,7 +564,7 @@ export const MonthSheet: React.FC<{
       }}
     >
       <div
-        className="w-full max-w-[540px] rounded-t-2xl border p-5 pb-7 shadow-2xl"
+        className="w-full max-w-[540px] rounded-t-2xl border p-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl"
         style={modalCardStyle}
       >
         <div className="flex items-center justify-between mb-3">
@@ -689,7 +689,7 @@ export const MoreSheet: React.FC<{
       }}
     >
       <div
-        className="w-full max-w-[540px] max-h-[85vh] overflow-y-auto rounded-t-2xl border p-5 pb-7 shadow-2xl"
+        className="w-full max-w-[540px] max-h-[85vh] overflow-y-auto rounded-t-2xl border p-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] shadow-2xl"
         style={modalCardStyle}
       >
         <div className="flex items-center justify-between mb-3">
